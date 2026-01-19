@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Раскрой листового материала</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    h1 {
+      text-align: center;
+      color: #1a1a1a;
+      margin: 0 0 32px;
+      font-size: 2.1rem;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      transition: all 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: 0 8px 28px rgba(0,0,0,0.1);
+    }
+    h3 {
+      margin: 0 0 16px;
+      color: #333;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+    input, select {
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      min-width: 120px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 500;
+      color: white;
+      background: #2563eb;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button.delete {
+      background: #dc2626;
+      font-size: 13px;
+      padding: 6px 12px;
+    }
+    button.delete:hover {
+      background: #b91c1c;
+    }
+    #details {
+      margin-top: 16px;
+      line-height: 1.7;
+      text-align: center;
+    }
+    #summary {
+      text-align: center;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    #result {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      margin-top: 24px;
+    }
+    .sheet-container {
+      text-align: center;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+    .sheet {
+      position: relative;
+      background: #f9fafb;
+      border: 3px solid #6b7280;
+      border-radius: 8px;
+      margin: 0 auto;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .part {
+      position: absolute;
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      border: 1px solid #1e40af;
+      color: white;
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-sizing: border-box;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+    }
+    #modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    #modalContent {
+      background: white;
+      border-radius: 12px;
+      padding: 28px;
+      width: 90%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    }
+    .cost-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+    }
+    .cost-table th, .cost-table td {
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      text-align: left;
+    }
+    .cost-table th {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+    .cost-table .total {
+      font-weight: bold;
+      background: #eff6ff;
+    }
+    .close-btn {
+      background: #6b7280;
+      margin-top: 16px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>Раскрой листового материала</h1>
+
+  <div class="card">
+    <h3>Добавить деталь</h3>
+    <div class="row">
+      <input id="length" type="number" placeholder="Длина (мм)" min="1" value="600">
+      <input id="width"  type="number" placeholder="Ширина (мм)" min="1" value="400">
+      <input id="qty"    type="number" placeholder="Кол-во" min="1" value="1">
+      <button onclick="addDetail()">Добавить</button>
+    </div>
+    <div id="details"></div>
+  </div>
+
+  <div class="card">
+    <h3>Материал и расчёт</h3>
+    <div class="row">
+      <select id="material">
+        <option value="acrylic">Акрил (3680×760)</option>
+        <option value="quartz3200">Кварц 3200×1600</option>
+        <option value="quartz3000">Кварц 3000×1400</option>
+      </select>
+      <button onclick="calculate()">Рассчитать раскрой</button>
+    </div>
+  </div>
+
+  <div class="card" id="summary" style="display:none"></div>
+
+  <div id="result"></div>
+
+</div>
+
+<div id="modal">
+  <div id="modalContent">
+    <h2 style="margin:0 0 20px; text-align:center">Расчёт стоимости</h2>
+    <div id="costDetails"></div>
+    <button class="close-btn" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+  let details = [];
+  const scale = 0.12;   // масштаб для визуализации
+
+  const lengthInput  = document.getElementById('length');
+  const widthInput   = document.getElementById('width');
+  const qtyInput     = document.getElementById('qty');
+  const detailsDiv   = document.getElementById('details');
+  const materialSel  = document.getElementById('material');
+  const summaryDiv   = document.getElementById('summary');
+  const resultDiv    = document.getElementById('result');
+  const modal        = document.getElementById('modal');
+  const costDetails  = document.getElementById('costDetails');
+
+  function addDetail() {
+    const l = Number(lengthInput.value);
+    const w = Number(widthInput.value);
+    const q = Number(qtyInput.value);
+
+    if (l < 1 || w < 1 || q < 1) {
+      alert('Все значения должны быть положительными числами');
+      return;
+    }
+
+    details.push({ length: l, width: w, quantity: q });
+    renderDetails();
+    lengthInput.focus();
+  }
+
+  function removeDetail(index) {
+    details.splice(index, 1);
+    renderDetails();
+  }
+
+  function renderDetails() {
+    if (details.length === 0) {
+      detailsDiv.innerHTML = '<div style="color:#9ca3af; padding:12px 0;">Детали не добавлены</div>';
+      return;
+    }
+
+    let html = '';
+    details.forEach((d, i) => {
+      html += `
+        <div style="margin:8px 0;">
+          ${d.length} × ${d.width} мм  ×${d.quantity}
+          <button class="delete" onclick="removeDetail(${i})">×</button>
+        </div>
+      `;
+    });
+    detailsDiv.innerHTML = html;
+  }
+
+  async function calculate() {
+    if (details.length === 0) {
+      alert('Добавьте хотя бы одну деталь');
+      return;
+    }
+
+    try {
+      const resp = await fetch('http://127.0.0.1:8000/calculate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          material: materialSel.value,
+          details: details
+        })
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json();
+        alert(err.detail || 'Ошибка сервера');
+        return;
+      }
+
+      const data = await resp.json();
+      window.lastCalcData = data;
+
+      // Summary
+      summaryDiv.innerHTML = `
+        <h3>Результат раскроя</h3>
+        <p>Лист: <strong>${data.sheet_length} × ${data.sheet_width} мм</strong></p>
+        <p>Листов: <strong>${data.sheet_count}</strong></p>
+        <p>Отходы: <strong>${data.waste_percent}%</strong></p>
+        <p>Использовано площади: <strong>${data.used_area} мм²</strong></p>
+        <button onclick="showCost()" style="margin-top:16px; padding:12px 24px; font-size:16px;">
+          Показать стоимость
+        </button>
+      `;
+      summaryDiv.style.display = 'block';
+
+      // Визуализация
+      renderSheets(data.sheets, data.sheet_length, data.sheet_width);
+    } catch (err) {
+      alert('Ошибка связи с сервером\n' + err.message);
+    }
+  }
+
+  function renderSheets(sheets, sheetW, sheetH) {
+    resultDiv.innerHTML = '';
+
+    sheets.forEach((sheet, i) => {
+      const container = document.createElement('div');
+      container.className = 'sheet-container';
+      container.innerHTML = `<div>Лист ${i+1}</div>`;
+
+      const sheetEl = document.createElement('div');
+      sheetEl.className = 'sheet';
+      sheetEl.style.width  = (sheetW * scale) + 'px';
+      sheetEl.style.height = (sheetH * scale) + 'px';
+
+      sheet.parts.forEach(p => {
+        const partEl = document.createElement('div');
+        partEl.className = 'part';
+        partEl.style.left   = (p.x * scale) + 'px';
+        partEl.style.top    = (p.y * scale) + 'px';
+        partEl.style.width  = (p.w * scale) + 'px';
+        partEl.style.height = (p.h * scale) + 'px';
+
+        const txt = p.rotated
+          ? `${p.orig_width}×${p.orig_length} ↺`
+          : `${p.orig_length}×${p.orig_width}`;
+        partEl.textContent = txt;
+
+        sheetEl.appendChild(partEl);
+      });
+
+      container.appendChild(sheetEl);
+      resultDiv.appendChild(container);
+    });
+  }
+
+  function showCost() {
+    const d = window.lastCalcData;
+    if (!d) return;
+
+    costDetails.innerHTML = `
+      <table class="cost-table">
+        <tr><th>Статья</th><th>Сумма, ₽</th></tr>
+        <tr><td>Материал</td><td>${d.material_cost.toLocaleString('ru-RU')}</td></tr>
+        <tr><td>Резка</td><td>${d.cutting_cost.toLocaleString('ru-RU')}</td></tr>
+        <tr><td>Кромка</td><td>${d.edging_cost.toLocaleString('ru-RU')}</td></tr>
+        <tr><td>Отходы</td><td>${d.waste_cost.toLocaleString('ru-RU')}</td></tr>
+        <tr><td>Работа</td><td>${d.work_cost.toLocaleString('ru-RU')}</td></tr>
+        <tr class="total"><td>Себестоимость</td><td>${d.total_cost.toLocaleString('ru-RU')}</td></tr>
+        <tr><td>Наценка (${d.markup_percent || 30}%)</td><td>${d.markup.toLocaleString('ru-RU')}</td></tr>
+        <tr class="total"><td>Цена клиенту</td><td>${d.client_price.toLocaleString('ru-RU')}</td></tr>
+      </table>
+    `;
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    modal.style.display = 'none';
+  }
+
+  // Enter для добавления детали
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') {
+      addDetail();
+    }
+  });
+</script>
+
+</body>
+</html>
